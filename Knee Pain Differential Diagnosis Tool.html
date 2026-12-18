@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knee Pain Differential Diagnosis — Clinical Flowchart Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            clinical: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .knee-zone {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .knee-zone:hover {
+      filter: brightness(0.95);
+      transform-origin: center;
+    }
+    .knee-zone.selected {
+      stroke: #0f766e !important;
+      stroke-width: 3px !important;
+      fill-opacity: 0.9 !important;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .flow-connector {
+      stroke: #94a3b8;
+      stroke-width: 2;
+      fill: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Medical Cross / Knee Joint Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Knee Pain Differential Diagnosis</h1>
+          <p class="text-xs text-slate-500">Clinical Decision Flowchart &amp; Reference Tool</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="tablist">
+        <button id="tab-flowchart" onclick="switchTab('flowchart')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm">
+          Decision Tree
+        </button>
+        <button id="tab-overview" onclick="switchTab('overview')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Visual Flowchart
+        </button>
+        <button id="tab-reference" onclick="switchTab('reference')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Search &amp; Reference
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: DECISION TREE ==================== -->
+    <section id="view-flowchart" class="fade-in">
+      <!-- Breadcrumb & Actions Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div id="breadcrumb-trail" class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-back" onclick="goBack()" class="hidden px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Back
+          </button>
+          <button onclick="restartFlow()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Restart
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Step Container -->
+      <div id="step-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VISUAL FLOWCHART OVERVIEW ==================== -->
+    <section id="view-overview" class="hidden fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Knee Pain Clinical Algorithm Map</h2>
+            <p class="text-sm text-slate-500">Scroll horizontally or use zoom controls to inspect the complete diagnostic pathway.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="zoomFlow(-0.15)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium">−</button>
+            <span id="zoom-label" class="text-xs font-semibold text-slate-600 w-12 text-center">100%</span>
+            <button onclick="zoomFlow(0.15)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium">+</button>
+            <button onclick="resetZoom()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">Reset</button>
+          </div>
+        </div>
+
+        <div class="overflow-auto border border-slate-200 rounded-xl bg-slate-50 p-4 min-h-[540px]">
+          <div id="flowchart-canvas" class="origin-top-left transition-transform duration-200 inline-block min-w-[1050px]">
+            <!-- Clean Structured Flowchart SVG -->
+            <svg viewBox="0 0 1120 760" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Connectors -->
+              <!-- Start to Red Flags -->
+              <path d="M560 65 L560 105" class="flow-connector"/>
+              <!-- Red Flags to Urgent Box -->
+              <path d="M700 138 L780 138" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+              <!-- Red Flags to Onset -->
+              <path d="M560 170 L560 220" class="flow-connector"/>
+              <!-- Onset to 3 branches -->
+              <path d="M560 220 L210 220 L210 250" class="flow-connector"/>
+              <path d="M560 220 L560 250" class="flow-connector"/>
+              <path d="M560 220 L910 220 L910 250" class="flow-connector"/>
+
+              <!-- Acute/Traumatic to Locations -->
+              <path d="M210 310 L210 365" class="flow-connector"/>
+              <path d="M210 345 L80 345 L80 365" class="flow-connector"/>
+              <path d="M210 345 L340 345 L340 365" class="flow-connector"/>
+
+              <!-- Chronic to Locations -->
+              <path d="M560 310 L560 365" class="flow-connector"/>
+              <path d="M560 345 L465 345 L465 365" class="flow-connector"/>
+              <path d="M560 345 L685 345 L685 365" class="flow-connector"/>
+
+              <!-- Systemic to Diagnoses -->
+              <path d="M910 310 L910 365" class="flow-connector"/>
+              <path d="M910 345 L825 345 L825 365" class="flow-connector"/>
+              <path d="M910 345 L1005 345 L1005 365" class="flow-connector"/>
+
+              <!-- Down to diagnoses rows -->
+              <path d="M80 420 L80 465" class="flow-connector"/>
+              <path d="M210 420 L210 465" class="flow-connector"/>
+              <path d="M340 420 L340 465" class="flow-connector"/>
+              <path d="M465 420 L465 465" class="flow-connector"/>
+              <path d="M560 420 L560 465" class="flow-connector"/>
+              <path d="M685 420 L685 465" class="flow-connector"/>
+              <path d="M825 420 L825 465" class="flow-connector"/>
+              <path d="M1005 420 L1005 465" class="flow-connector"/>
+
+              <!-- START NODE -->
+              <g>
+                <rect x="440" y="15" width="240" height="50" rx="12" fill="#0f766e"/>
+                <text x="560" y="45" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Patient Presents with Knee Pain</text>
+              </g>
+
+              <!-- STEP 1: RED FLAGS -->
+              <g>
+                <rect x="420" y="105" width="280" height="65" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+                <text x="560" y="131" text-anchor="middle" fill="#92400e" font-size="13" font-weight="700">1. Red Flags / Urgent Triage?</text>
+                <text x="560" y="151" text-anchor="middle" fill="#b45309" font-size="11">Fever • Ottawa Rules • DVT • Cold Limb • Locked</text>
+              </g>
+              <text x="740" y="130" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">YES</text>
+              <text x="580" y="198" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">NO</text>
+
+              <!-- URGENT ACTION BOX -->
+              <g>
+                <rect x="780" y="95" width="315" height="90" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+                <text x="937" y="119" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="700">URGENT EVALUATION / ED</text>
+                <text x="937" y="138" text-anchor="middle" fill="#7f1d1d" font-size="11">• Septic Arthritis (urgent arthrocentesis)</text>
+                <text x="937" y="154" text-anchor="middle" fill="#7f1d1d" font-size="11">• Fracture / Dislocation (STAT X-ray)</text>
+                <text x="937" y="170" text-anchor="middle" fill="#7f1d1d" font-size="11">• DVT / Popliteal Artery Compromise (Doppler)</text>
+              </g>
+
+              <!-- STEP 2: ONSET -->
+              <g>
+                <rect x="95" y="250" width="230" height="60" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                <text x="210" y="276" text-anchor="middle" fill="#0c4a6e" font-size="13" font-weight="700">Acute / Traumatic Onset</text>
+                <text x="210" y="294" text-anchor="middle" fill="#0369a1" font-size="11">Twisting, pop, impact, rapid swelling</text>
+              </g>
+              <g>
+                <rect x="445" y="250" width="230" height="60" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+                <text x="560" y="276" text-anchor="middle" fill="#134e4a" font-size="13" font-weight="700">Chronic / Insidious Onset</text>
+                <text x="560" y="294" text-anchor="middle" fill="#0f766e" font-size="11">Overuse, gradual wear, mechanical</text>
+              </g>
+              <g>
+                <rect x="795" y="250" width="230" height="60" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+                <text x="910" y="276" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="700">Systemic / Inflammatory</text>
+                <text x="910" y="294" text-anchor="middle" fill="#6d28d9" font-size="11">Warmth, AM stiffness &gt;30m, polyarticular</text>
+              </g>
+
+              <!-- STEP 3: LOCATIONS -->
+              <!-- Acute locations -->
+              <rect x="20" y="365" width="120" height="55" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="80" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Medial / Lateral</text>
+              <text x="80" y="406" text-anchor="middle" fill="#64748b" font-size="10">Joint Line / Side</text>
+
+              <rect x="150" y="365" width="120" height="55" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="210" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Deep / Diffuse</text>
+              <text x="210" y="406" text-anchor="middle" fill="#64748b" font-size="10">Instability / Pop</text>
+
+              <rect x="280" y="365" width="120" height="55" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="340" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Anterior / Bone</text>
+              <text x="340" y="406" text-anchor="middle" fill="#64748b" font-size="10">Direct Blow</text>
+
+              <!-- Chronic locations -->
+              <rect x="415" y="365" width="100" height="55" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="465" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Anterior</text>
+              <text x="465" y="406" text-anchor="middle" fill="#64748b" font-size="10">Stairs / Kneeling</text>
+
+              <rect x="520" y="365" width="105" height="55" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="572" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Medial / Lateral</text>
+              <text x="572" y="406" text-anchor="middle" fill="#64748b" font-size="10">Runners / Age</text>
+
+              <rect x="635" y="365" width="100" height="55" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="685" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Posterior</text>
+              <text x="685" y="406" text-anchor="middle" fill="#64748b" font-size="10">Fullness / Ache</text>
+
+              <!-- Systemic -->
+              <rect x="760" y="365" width="130" height="55" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="825" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Acute Monoarticular</text>
+              <text x="825" y="406" text-anchor="middle" fill="#64748b" font-size="10">Hot, Red, Severe</text>
+
+              <rect x="920" y="365" width="170" height="55" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="1005" y="390" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Symmetric Polyarticular</text>
+              <text x="1005" y="406" text-anchor="middle" fill="#64748b" font-size="10">Chronic AM Stiffness</text>
+
+              <!-- STEP 4: DIAGNOSES CARDS -->
+              <g font-size="11" fill="#1e293b">
+                <!-- Acute Med/Lat -->
+                <rect x="20" y="465" width="120" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="80" y="490" text-anchor="middle" font-weight="700" fill="#0369a1">Top Differentials</text>
+                <text x="30" y="515">• Meniscal Tear</text>
+                <text x="30" y="538">• MCL Sprain</text>
+                <text x="30" y="561">• LCL Sprain</text>
+                <text x="30" y="595" font-size="10" fill="#475569">Tests: McMurray,</text>
+                <text x="30" y="610" font-size="10" fill="#475569">Thessaly, Valgus/</text>
+                <text x="30" y="625" font-size="10" fill="#475569">Varus Stress</text>
+
+                <!-- Acute Deep/Diffuse -->
+                <rect x="150" y="465" width="120" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="210" y="490" text-anchor="middle" font-weight="700" fill="#0369a1">Top Differentials</text>
+                <text x="160" y="515">• ACL Tear</text>
+                <text x="160" y="538">• PCL Tear</text>
+                <text x="160" y="561">• Hemarthrosis</text>
+                <text x="160" y="595" font-size="10" fill="#475569">Tests: Lachman,</text>
+                <text x="160" y="610" font-size="10" fill="#475569">Ant/Post Drawer,</text>
+                <text x="160" y="625" font-size="10" fill="#475569">Pivot Shift</text>
+
+                <!-- Acute Anterior -->
+                <rect x="280" y="465" width="120" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="340" y="490" text-anchor="middle" font-weight="700" fill="#0369a1">Top Differentials</text>
+                <text x="290" y="515">• Tibial Plateau Fx</text>
+                <text x="290" y="538">• Patellar Disloc.</text>
+                <text x="290" y="561">• Prepat. Bursitis</text>
+                <text x="290" y="595" font-size="10" fill="#475569">Workup: X-ray</text>
+                <text x="290" y="610" font-size="10" fill="#475569">(Ottawa Rules),</text>
+                <text x="290" y="625" font-size="10" fill="#475569">CT if plateau fx</text>
+
+                <!-- Chronic Anterior -->
+                <rect x="415" y="465" width="100" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="465" y="490" text-anchor="middle" font-weight="700" fill="#0f766e">Differentials</text>
+                <text x="423" y="515">• PFPS</text>
+                <text x="423" y="538">• Patellar Tend.</text>
+                <text x="423" y="561">• Osgood-</text>
+                <text x="430" y="575">Schlatter</text>
+                <text x="423" y="605" font-size="10" fill="#475569">Tests: Clarke's,</text>
+                <text x="423" y="620" font-size="10" fill="#475569">Squat / Step</text>
+
+                <!-- Chronic Med/Lat -->
+                <rect x="520" y="465" width="105" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="572" y="490" text-anchor="middle" font-weight="700" fill="#0f766e">Differentials</text>
+                <text x="528" y="515">• Osteoarthritis</text>
+                <text x="528" y="538">• IT Band Synd.</text>
+                <text x="528" y="561">• Pes Anserine</text>
+                <text x="535" y="575">Bursitis</text>
+                <text x="528" y="605" font-size="10" fill="#475569">Tests: Noble,</text>
+                <text x="528" y="620" font-size="10" fill="#475569">WB X-ray</text>
+
+                <!-- Chronic Posterior -->
+                <rect x="635" y="465" width="100" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="685" y="490" text-anchor="middle" font-weight="700" fill="#0f766e">Differentials</text>
+                <text x="643" y="515">• Baker's Cyst</text>
+                <text x="643" y="538">• DVT (rule out)</text>
+                <text x="643" y="561">• Popliteal</text>
+                <text x="650" y="575">Aneurysm</text>
+                <text x="643" y="605" font-size="10" fill="#475569">Workup: Venous</text>
+                <text x="643" y="620" font-size="10" fill="#475569">Duplex US</text>
+
+                <!-- Systemic Mono -->
+                <rect x="760" y="465" width="130" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="825" y="490" text-anchor="middle" font-weight="700" fill="#6d28d9">Top Differentials</text>
+                <text x="770" y="515">• Gout</text>
+                <text x="770" y="538">• Pseudogout (CPPD)</text>
+                <text x="770" y="561">• Septic Arthritis</text>
+                <text x="770" y="595" font-size="10" fill="#475569">Workup: Joint</text>
+                <text x="770" y="610" font-size="10" fill="#475569">Aspiration (crystals,</text>
+                <text x="770" y="625" font-size="10" fill="#475569">Gram stain, WBC)</text>
+
+                <!-- Systemic Poly -->
+                <rect x="920" y="465" width="170" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="1005" y="490" text-anchor="middle" font-weight="700" fill="#6d28d9">Top Differentials</text>
+                <text x="930" y="515">• Rheumatoid Arthritis</text>
+                <text x="930" y="538">• Psoriatic / Reactive</text>
+                <text x="930" y="561">• Inflammatory OA</text>
+                <text x="930" y="595" font-size="10" fill="#475569">Workup: RF, Anti-CCP,</text>
+                <text x="930" y="610" font-size="10" fill="#475569">ESR, CRP, Hand/Knee</text>
+                <text x="930" y="625" font-size="10" fill="#475569">X-rays</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SEARCH & REFERENCE ==================== -->
+    <section id="view-reference" class="hidden fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input id="ref-search" type="text" oninput="renderReference()" placeholder="Search diagnoses, special tests, imaging, or locations (e.g., Lachman, ACL, Gout, Medial)..."
+              class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none text-sm transition"/>
+          </div>
+          <select id="ref-filter-loc" onchange="renderReference()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-700 focus:border-teal-500 outline-none">
+            <option value="all">All Locations</option>
+            <option value="anterior">Anterior</option>
+            <option value="medial">Medial</option>
+            <option value="lateral">Lateral</option>
+            <option value="posterior">Posterior</option>
+            <option value="diffuse">Diffuse / Whole Joint</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ref-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Disclaimer Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4">
+    <div class="max-w-7xl mx-auto text-center text-xs text-slate-500">
+      <strong class="text-slate-700">Clinical Disclaimer:</strong> For educational and clinical reference purposes only. Not a substitute for professional medical evaluation or diagnosis.
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CLINICAL DATABASE: 18 Key Knee Pain Diagnoses
+    // =========================================================================
+    const DIAGNOSES = [
+      {
+        id: 'acl',
+        name: 'ACL Tear (Anterior Cruciate Ligament)',
+        category: 'Ligamentous / Traumatic',
+        onset: ['acute'],
+        locations: ['diffuse', 'anterior'],
+        symptoms: ['pop', 'instability', 'swelling_rapid'],
+        presentation: 'Sudden deceleration or pivoting injury with audible "pop", rapid hemarthrosis (<2 hrs), and feeling of knee giving way.',
+        tests: 'Lachman test (most sensitive), Anterior Drawer test, Pivot Shift test.',
+        workup: 'X-ray (rule out Segond/avulsion fracture), MRI knee (gold standard to confirm tear & check meniscus).',
+        redFlag: false
+      },
+      {
+        id: 'pcl',
+        name: 'PCL Tear (Posterior Cruciate Ligament)',
+        category: 'Ligamentous / Traumatic',
+        onset: ['acute'],
+        locations: ['posterior', 'diffuse'],
+        symptoms: ['instability', 'swelling_rapid'],
+        presentation: 'Dashboard injury or fall onto a flexed knee. Mild-to-moderate swelling, difficulty walking down stairs or inclines.',
+        tests: 'Posterior Drawer test, Posterior Sag sign, Quadriceps Active test.',
+        workup: 'X-ray (rule out posterior tibial avulsion), MRI knee.',
+        redFlag: false
+      },
+      {
+        id: 'mcl',
+        name: 'MCL Sprain (Medial Collateral Ligament)',
+        category: 'Ligamentous / Traumatic',
+        onset: ['acute'],
+        locations: ['medial'],
+        symptoms: ['instability', 'swelling_delayed'],
+        presentation: 'Valgus stress (blow to lateral knee) causing medial knee pain, localized tenderness along MCL course, and valgus laxity.',
+        tests: 'Valgus Stress test at 30° flexion (isolated MCL) and 0° (combined injury).',
+        workup: 'Clinical diagnosis for grade I–II; X-ray/MRI if severe laxity or suspected concomitant ACL/meniscal tear.',
+        redFlag: false
+      },
+      {
+        id: 'lcl',
+        name: 'LCL Sprain (Lateral Collateral Ligament)',
+        category: 'Ligamentous / Traumatic',
+        onset: ['acute'],
+        locations: ['lateral'],
+        symptoms: ['instability', 'swelling_delayed'],
+        presentation: 'Varus stress (blow to medial knee) causing lateral joint pain and instability. Less common than MCL injury.',
+        tests: 'Varus Stress test at 30° and 0° flexion.',
+        workup: 'X-ray (rule out fibular head avulsion), MRI to evaluate posterolateral corner.',
+        redFlag: false
+      },
+      {
+        id: 'meniscus',
+        name: 'Meniscal Tear',
+        category: 'Mechanical / Intra-articular',
+        onset: ['acute', 'chronic'],
+        locations: ['medial', 'lateral'],
+        symptoms: ['locking', 'swelling_delayed', 'stairs'],
+        presentation: 'Twisting injury on planted foot (acute) or degenerative tear (older adults). Joint-line tenderness, delayed swelling (12–24 hrs), catching or locking.',
+        tests: 'McMurray test, Thessaly test (20° flexion), Apley grind test, Joint-line tenderness.',
+        workup: 'Weight-bearing X-ray (assess OA), MRI knee if mechanical symptoms or refractory pain.',
+        redFlag: false
+      },
+      {
+        id: 'pfps',
+        name: 'Patellofemoral Pain Syndrome (PFPS)',
+        category: 'Overuse / Anterior Knee',
+        onset: ['chronic'],
+        locations: ['anterior'],
+        symptoms: ['stairs'],
+        presentation: 'Dull, aching retropatellar or peripatellar pain worse with squatting, stairs, or prolonged sitting ("theater sign"). Common in runners & young adults.',
+        tests: "Patellar grind / Clarke's test, single-leg squat assessment, patellar tilt/glide.",
+        workup: 'Clinical diagnosis; X-ray only if trauma, effusion, or no improvement with physical therapy.',
+        redFlag: false
+      },
+      {
+        id: 'patellar_tend',
+        name: 'Patellar Tendinopathy ("Jumper\'s Knee")',
+        category: 'Overuse / Anterior Knee',
+        onset: ['chronic'],
+        locations: ['anterior'],
+        symptoms: ['stairs'],
+        presentation: 'Well-localized pain at the inferior pole of the patella, aggravated by jumping, sprinting, or landing.',
+        tests: 'Focal tenderness at inferior patellar pole; pain with resisted knee extension or decline squat.',
+        workup: 'Clinical diagnosis; Ultrasound or MRI if refractory or to rule out partial tear.',
+        redFlag: false
+      },
+      {
+        id: 'osgood',
+        name: 'Osgood-Schlatter Disease',
+        category: 'Pediatric / Overuse',
+        onset: ['chronic'],
+        locations: ['anterior'],
+        symptoms: ['stairs'],
+        presentation: 'Adolescent (ages 9–15) during growth spurt with tender, prominent tibial tubercle aggravated by running/jumping.',
+        tests: 'Localized tenderness and swelling over tibial tubercle; pain with resisted extension.',
+        workup: 'Clinical diagnosis; lateral X-ray only if atypical symptoms or to rule out avulsion fracture.',
+        redFlag: false
+      },
+      {
+        id: 'oa',
+        name: 'Osteoarthritis (OA)',
+        category: 'Degenerative',
+        onset: ['chronic'],
+        locations: ['diffuse', 'medial', 'anterior'],
+        symptoms: ['stiffness_short', 'stairs'],
+        presentation: 'Gradual-onset activity-related pain in adults >45–50 yrs. Morning stiffness <30 minutes, bony enlargement, crepitus.',
+        tests: 'Crepitus with ROM, decreased range of motion, bony tenderness, mild effusion.',
+        workup: 'Weight-bearing knee X-rays (joint space narrowing, osteophytes, subchondral sclerosis).',
+        redFlag: false
+      },
+      {
+        id: 'ra',
+        name: 'Rheumatoid Arthritis (RA)',
+        category: 'Systemic / Inflammatory',
+        onset: ['systemic', 'chronic'],
+        locations: ['diffuse'],
+        symptoms: ['stiffness_long', 'swelling_delayed'],
+        presentation: 'Symmetric polyarticular joint pain/swelling with morning stiffness >60 minutes, fatigue, and improvement with activity.',
+        tests: 'Synovitis/warmth on palpation, boggy effusion, symmetric joint involvement.',
+        workup: 'Labs: RF, Anti-CCP, ESR, CRP, CBC. X-rays of knees and hands.',
+        redFlag: false
+      },
+      {
+        id: 'gout',
+        name: 'Gout / Pseudogout (CPPD)',
+        category: 'Crystal Arthropathy',
+        onset: ['systemic', 'acute'],
+        locations: ['diffuse'],
+        symptoms: ['swelling_rapid', 'stiffness_long'],
+        presentation: 'Abrupt, excruciatingly painful, erythematous, warm, swollen monoarticular joint. Pseudogout favors older adults and the knee.',
+        tests: 'Extreme tenderness to light touch, erythema, warmth, severely limited ROM.',
+        workup: 'Joint aspiration (gold standard: monosodium urate vs. CPPD crystals, rule out infection). Serum uric acid (less reliable acutely), X-ray (chondrocalcinosis).',
+        redFlag: false
+      },
+      {
+        id: 'septic',
+        name: 'Septic Arthritis',
+        category: 'Infectious Emergency',
+        onset: ['systemic', 'acute'],
+        locations: ['diffuse'],
+        symptoms: ['swelling_rapid', 'stiffness_long'],
+        presentation: 'Hot, swollen, erythematous knee with severe pain on minimal passive motion; often fever/chills. Orthopedic emergency!',
+        tests: 'Marked pain with micro-motion (gentle passive flexion), large effusion, warmth.',
+        workup: 'URGENT arthrocentesis (WBC >50,000, Gram stain, culture), blood cultures, ESR, CRP, CBC.',
+        redFlag: true
+      },
+      {
+        id: 'bakers',
+        name: "Baker's Cyst (Popliteal Cyst)",
+        category: 'Posterior Knee',
+        onset: ['chronic'],
+        locations: ['posterior'],
+        symptoms: ['swelling_delayed'],
+        presentation: 'Posterior knee fullness, tightness, or palpable mass; often secondary to OA or meniscal tear. Rupture mimics DVT.',
+        tests: 'Foucher sign (cyst softens with knee flexion, firms with extension).',
+        workup: 'Ultrasound (distinguish cyst from DVT or popliteal aneurysm).',
+        redFlag: false
+      },
+      {
+        id: 'itbs',
+        name: 'Iliotibial Band Syndrome (ITBS)',
+        category: 'Overuse / Lateral Knee',
+        onset: ['chronic'],
+        locations: ['lateral'],
+        symptoms: ['stairs'],
+        presentation: 'Sharp burning pain over the lateral femoral epicondyle, typically flaring at a predictable distance during running or cycling.',
+        tests: 'Noble compression test (pain at 30° flexion over lateral epicondyle), Ober test.',
+        workup: 'Clinical diagnosis; imaging rarely needed.',
+        redFlag: false
+      },
+      {
+        id: 'pes_anserine',
+        name: 'Pes Anserine Bursitis',
+        category: 'Bursitis / Medial Knee',
+        onset: ['chronic'],
+        locations: ['medial'],
+        symptoms: ['stairs'],
+        presentation: 'Localized pain and tenderness 2–4 cm below the medial joint line over the proximal tibia. Common in runners, OA, or diabetes.',
+        tests: 'Point tenderness inferior-medial to joint line; pain with resisted knee flexion.',
+        workup: 'Clinical diagnosis; X-ray to evaluate underlying OA if indicated.',
+        redFlag: false
+      },
+      {
+        id: 'prepatellar',
+        name: 'Prepatellar Bursitis ("Housemaid\'s Knee")',
+        category: 'Bursitis / Anterior Knee',
+        onset: ['acute', 'chronic'],
+        locations: ['anterior'],
+        symptoms: ['swelling_rapid'],
+        presentation: 'Superficial, fluctuant swelling directly over the kneecap with relatively preserved intra-articular ROM. Associated with kneeling.',
+        tests: 'Localized anterior swelling over patella; painless passive flexion unless infected.',
+        workup: 'Clinical diagnosis; aspirate ONLY if signs of infection/septic bursitis (fever, spreading erythema).',
+        redFlag: false
+      },
+      {
+        id: 'tibial_fx',
+        name: 'Tibial Plateau Fracture',
+        category: 'Fracture / Trauma',
+        onset: ['acute'],
+        locations: ['diffuse', 'medial', 'lateral'],
+        symptoms: ['swelling_rapid', 'instability'],
+        presentation: 'High-energy axial/valgus load or low-energy fall in osteoporotic bone. Inability to bear weight, severe swelling, bony tenderness.',
+        tests: 'Ottawa Knee Rules positive (unable to bear weight 4 steps, isolated patella/fibular head tenderness).',
+        workup: 'STAT knee X-ray (AP/lateral/oblique); CT scan for surgical planning & lipohemarthrosis.',
+        redFlag: true
+      },
+      {
+        id: 'dvt_aneurysm',
+        name: 'DVT / Popliteal Aneurysm',
+        category: 'Vascular Emergency',
+        onset: ['acute', 'chronic'],
+        locations: ['posterior'],
+        symptoms: ['swelling_rapid'],
+        presentation: 'Unilateral calf swelling, erythema, warmth, tenderness (DVT) or pulsatile posterior knee mass (aneurysm). Risk of PE or limb ischemia.',
+        tests: 'Wells score for DVT, distal pulses (DP/PT), cap refill, neurovascular exam.',
+        workup: 'STAT Venous Duplex Ultrasound (DVT) / Arterial Duplex or CTA (aneurysm).',
+        redFlag: true
+      }
+    ];
+
+    // =========================================================================
+    // RED FLAGS DATA
+    // =========================================================================
+    const RED_FLAGS = [
+      {
+        id: 'septic_rf',
+        title: 'Fever / Hot, Red, Swollen Joint',
+        desc: 'Severe pain with minimal passive motion, systemic chills, or immunosuppression.',
+        action: 'Rule out Septic Arthritis immediately',
+        detail: 'Perform URGENT joint aspiration (arthrocentesis) for cell count, Gram stain, crystal analysis, and culture before starting empiric antibiotics. Obtain blood cultures, CBC, ESR, and CRP.'
+      },
+      {
+        id: 'ottawa_rf',
+        title: 'Inability to Bear Weight / High-Energy Trauma',
+        desc: 'Positive Ottawa Knee Rules: Age ≥55, isolated patellar/fibular head tenderness, inability to flex to 90°, or unable to bear weight for 4 steps.',
+        action: 'Obtain STAT Knee Radiographs (X-ray)',
+        detail: 'Immobilize the limb and assess neurovascular status. Order AP, lateral, and oblique X-rays to rule out tibial plateau, distal femur, or patellar fracture. Consider CT if intra-articular fracture suspected.'
+      },
+      {
+        id: 'dvt_rf',
+        title: 'Unilateral Calf Swelling / DVT Signs',
+        desc: 'Warmth, erythema, tenderness along deep venous system, or recent immobilization/surgery.',
+        action: 'Evaluate for Deep Vein Thrombosis (DVT)',
+        detail: 'Calculate Wells score for DVT. Order urgent Venous Duplex Ultrasound of the lower extremity (and D-dimer if low/moderate pretest probability). Monitor for dyspnea/chest pain (PE).'
+      },
+      {
+        id: 'vascular_rf',
+        title: 'Cold, Pale, Pulseless Limb / Paresthesia',
+        desc: 'Diminished distal pulses (DP/PT), cool extremity, or severe pain out of proportion after knee dislocation/trauma.',
+        action: 'EMERGENT Vascular Surgery Consult',
+        detail: 'Suspect popliteal artery injury or acute limb ischemia. Do NOT delay imaging/consultation; obtain emergent CT Angiography (CTA) or ankle-brachial index (ABI) immediately.'
+      },
+      {
+        id: 'locked_rf',
+        title: 'Acute True Locked Knee',
+        desc: 'Inability to fully extend the knee mechanically (springy block to extension) after twisting trauma.',
+        action: 'Urgent Orthopedic Evaluation',
+        detail: 'Suspect displaced bucket-handle meniscal tear or loose osteochondral body blocking joint motion. Do not force extension. Order X-ray and urgent MRI.'
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let state = {
+      step: 1, // 1: Red Flags, 2: Onset, 3: Location, 4: Symptoms, 5: Results
+      selectedRedFlag: null,
+      onset: null, // 'acute' | 'chronic' | 'systemic'
+      location: null, // 'anterior' | 'medial' | 'lateral' | 'posterior' | 'diffuse'
+      symptoms: [], // array of keys
+      zoom: 1
+    };
+
+    // =========================================================================
+    // NAVIGATION & TABS
+    // =========================================================================
+    function switchTab(tab) {
+      ['flowchart', 'overview', 'reference'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-teal-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-teal-700', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      if (tab === 'reference') renderReference();
+    }
+
+    function zoomFlow(delta) {
+      state.zoom = Math.min(1.6, Math.max(0.6, +(state.zoom + delta).toFixed(2)));
+      document.getElementById('flowchart-canvas').style.transform = `scale(${state.zoom})`;
+      document.getElementById('zoom-label').textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function resetZoom() {
+      state.zoom = 1;
+      document.getElementById('flowchart-canvas').style.transform = 'scale(1)';
+      document.getElementById('zoom-label').textContent = '100%';
+    }
+
+    function restartFlow() {
+      state.step = 1;
+      state.selectedRedFlag = null;
+      state.onset = null;
+      state.location = null;
+      state.symptoms = [];
+      renderStep();
+    }
+
+    function goBack() {
+      if (state.selectedRedFlag) {
+        state.selectedRedFlag = null;
+        renderStep();
+        return;
+      }
+      if (state.step > 1) {
+        state.step--;
+        renderStep();
+      }
+    }
+
+    function jumpToStep(target) {
+      if (target <= state.step || (target === 1)) {
+        state.selectedRedFlag = null;
+        state.step = target;
+        renderStep();
+      }
+    }
+
+    // =========================================================================
+    // BREADCRUMBS
+    // =========================================================================
+    function renderBreadcrumbs() {
+      const steps = [
+        { num: 1, label: 'Red Flags' },
+        { num: 2, label: 'Onset' },
+        { num: 3, label: 'Location' },
+        { num: 4, label: 'Symptoms' },
+        { num: 5, label: 'Differential' }
+      ];
+      const trail = document.getElementById('breadcrumb-trail');
+      trail.innerHTML = steps.map((s, idx) => {
+        const isCurrent = state.step === s.num && !state.selectedRedFlag;
+        const isPast = state.step > s.num;
+        const cls = isCurrent
+          ? 'bg-teal-600 text-white font-semibold'
+          : isPast
+            ? 'bg-teal-50 text-teal-700 hover:bg-teal-100 cursor-pointer'
+            : 'bg-slate-100 text-slate-400 cursor-not-allowed';
+        const arrow = idx < steps.length - 1
+          ? `<svg class="w-3.5 h-3.5 text-slate-300 mx-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`
+          : '';
+        return `<button ${isPast || s.num === 1 ? `onclick="jumpToStep(${s.num})"` : 'disabled'} class="px-2.5 py-1 rounded-lg transition text-xs sm:text-sm ${cls}">${s.num}. ${s.label}</button>${arrow}`;
+      }).join('');
+
+      document.getElementById('btn-back').classList.toggle('hidden', state.step === 1 && !state.selectedRedFlag);
+    }
+
+    // =========================================================================
+    // RENDER CURRENT STEP
+    // =========================================================================
+    function renderStep() {
+      renderBreadcrumbs();
+      const container = document.getElementById('step-container');
+
+      // URGENT RED FLAG CARD
+      if (state.selectedRedFlag) {
+        const rf = RED_FLAGS.find(r => r.id === state.selectedRedFlag);
+        container.innerHTML = `
+          <div class="lg:col-span-12 fade-in">
+            <div class="bg-red-50 border-2 border-red-500 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold uppercase tracking-wider mb-2">Urgent Triage Alert</span>
+                  <h2 class="text-xl sm:text-2xl font-bold text-red-900 mb-1">${rf.title}</h2>
+                  <p class="text-sm text-red-800 mb-4">${rf.desc}</p>
+                  <div class="bg-white border border-red-200 rounded-xl p-4 mb-5">
+                    <p class="text-xs font-bold text-red-700 uppercase tracking-wide mb-1">Immediate Recommended Action</p>
+                    <p class="text-base font-bold text-slate-900 mb-2">${rf.action}</p>
+                    <p class="text-sm text-slate-700 leading-relaxed">${rf.detail}</p>
+                  </div>
+                  <div class="flex flex-wrap gap-3">
+                    <button onclick="state.selectedRedFlag = null; renderStep();" class="px-4 py-2.5 rounded-xl bg-white border border-red-300 text-red-700 hover:bg-red-100 text-sm font-semibold transition">
+                      Return to Triage Check
+                    </button>
+                    <button onclick="state.selectedRedFlag = null; state.step = 2; renderStep();" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-900 text-sm font-semibold transition">
+                      Continue Non-Urgent Workup Anyway →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 1: RED FLAGS
+      if (state.step === 1) {
+        container.innerHTML = `
+          <div class="lg:col-span-8 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center gap-2 text-amber-600 mb-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                <span class="text-xs font-bold uppercase tracking-wider">Step 1 of 4 • Safety First</span>
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 mb-1">Red Flags / Urgent Triage Check</h2>
+              <p class="text-sm text-slate-600 mb-5">Select any red flag present to view urgent action steps. If none are present, proceed to Onset &amp; History.</p>
+
+              <div class="grid grid-cols-1 gap-3 mb-6">
+                ${RED_FLAGS.map(rf => `
+                  <button onclick="state.selectedRedFlag='${rf.id}'; renderStep();" class="text-left p-4 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-red-50 hover:border-red-400 transition group flex items-start justify-between gap-3">
+                    <div>
+                      <div class="font-semibold text-slate-900 group-hover:text-red-900 text-sm sm:text-base">${rf.title}</div>
+                      <div class="text-xs sm:text-sm text-slate-600 mt-0.5">${rf.desc}</div>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-200/70 group-hover:bg-red-600 group-hover:text-white text-amber-900 text-xs font-semibold transition">Triage</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <button onclick="state.step = 2; renderStep();" class="w-full py-3.5 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
+                No Red Flags Present — Proceed to Onset &amp; History
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm mb-2">Ottawa Knee Rules (Quick Check)</h3>
+              <p class="text-xs text-slate-600 mb-3">A knee X-ray series is indicated for acute injury with ANY of the following:</p>
+              <ul class="space-y-2 text-xs text-slate-700">
+                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>Age 55 years or older</li>
+                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>Isolated tenderness of the patella</li>
+                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>Tenderness at the head of the fibula</li>
+                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>Inability to flex the knee to 90°</li>
+                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>Inability to bear weight (4 steps) both immediately and in the ED</li>
+              </ul>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 2: ONSET & HISTORY
+      if (state.step === 2) {
+        const options = [
+          {
+            id: 'acute',
+            title: 'Acute / Traumatic Onset',
+            desc: 'Sudden pain following a twist, pivot, landing, fall, or direct blow. Rapid or delayed swelling.',
+            examples: 'ACL/PCL tear, Meniscal tear, MCL/LCL sprain, Fracture',
+            badge: 'Trauma / Sports'
+          },
+          {
+            id: 'chronic',
+            title: 'Chronic / Insidious Onset',
+            desc: 'Gradual-onset pain over weeks to months, often tied to overuse, stairs, running, or age-related wear.',
+            examples: 'PFPS, Osteoarthritis, Patellar Tendinopathy, ITBS, Baker’s Cyst',
+            badge: 'Overuse / Degenerative'
+          },
+          {
+            id: 'systemic',
+            title: 'Systemic / Inflammatory Onset',
+            desc: 'Warmth, erythema, morning stiffness (>30–60 min), fatigue, or symmetric polyarticular flares.',
+            examples: 'Gout, Pseudogout (CPPD), Rheumatoid Arthritis, Septic Arthritis',
+            badge: 'Inflammatory / Crystal'
+          }
+        ];
+
+        container.innerHTML = `
+          <div class="lg:col-span-12 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Step 2 of 4 • History</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-1 mb-1">Onset &amp; Clinical Course</h2>
+              <p class="text-sm text-slate-600 mb-6">How did the patient's knee pain begin?</p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${options.map(opt => `
+                  <button onclick="state.onset='${opt.id}'; state.step=3; renderStep();" class="text-left p-5 rounded-2xl border-2 ${state.onset === opt.id ? 'border-teal-600 bg-teal-50' : 'border-slate-200 hover:border-teal-400 hover:bg-slate-50'} transition flex flex-col justify-between h-full">
+                    <div>
+                      <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold mb-3">${opt.badge}</span>
+                      <h3 class="text-base font-bold text-slate-900 mb-2">${opt.title}</h3>
+                      <p class="text-sm text-slate-600 mb-4">${opt.desc}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200/80 text-xs text-slate-500">
+                      <strong class="text-slate-700">Examples:</strong> ${opt.examples}
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 3: ANATOMICAL LOCATION + CLICKABLE SVG
+      if (state.step === 3) {
+        const locs = [
+          { id: 'anterior', label: 'Anterior', sub: 'Front of knee / Patella / Tendon' },
+          { id: 'medial', label: 'Medial', sub: 'Inner joint line / MCL / Pes anserine' },
+          { id: 'lateral', label: 'Lateral', sub: 'Outer joint line / LCL / IT band' },
+          { id: 'posterior', label: 'Posterior', sub: 'Back of knee / Popliteal fossa' },
+          { id: 'diffuse', label: 'Diffuse / Whole Joint', sub: 'Deep, generalized, or entire knee' }
+        ];
+
+        container.innerHTML = `
+          <div class="lg:col-span-7 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Step 3 of 4 • Anatomy</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-1 mb-1">Primary Pain Location</h2>
+              <p class="text-sm text-slate-600 mb-5">Select a region below or click directly on the anatomical knee diagram.</p>
+
+              <div class="space-y-2.5 mb-6">
+                ${locs.map(l => `
+                  <button onclick="selectLocation('${l.id}')" class="w-full text-left p-4 rounded-xl border-2 transition flex items-center justify-between ${state.location === l.id ? 'border-teal-600 bg-teal-50' : 'border-slate-200 hover:border-teal-400 hover:bg-slate-50'}">
+                    <div>
+                      <div class="font-bold text-slate-900 text-sm sm:text-base">${l.label}</div>
+                      <div class="text-xs sm:text-sm text-slate-500">${l.sub}</div>
+                    </div>
+                    <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${state.location === l.id ? 'border-teal-600 bg-teal-600' : 'border-slate-300'}">
+                      ${state.location === l.id ? '<div class="w-2 h-2 rounded-full bg-white"></div>' : ''}
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <button ${!state.location ? 'disabled' : ''} onclick="state.step = 4; renderStep();" class="w-full py-3.5 rounded-xl font-semibold text-sm sm:text-base transition ${state.location ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                Continue to Associated Symptoms →
+              </button>
+            </div>
+          </div>
+
+          <!-- Clickable SVG Knee Diagram -->
+          <div class="lg:col-span-5 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-center">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Interactive Knee Map (Anterior View)</h3>
+              <p class="text-xs text-slate-500 mb-4">Click any zone to select pain location</p>
+
+              <svg viewBox="0 0 320 340" class="w-full max-w-[280px] mx-auto select-none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Thigh & Shin Silhouette -->
+                <path d="M105 15 L215 15 L225 130 C235 160 235 190 220 220 L205 325 L115 325 L100 220 C85 190 85 160 95 130 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+
+                <!-- Diffuse / Whole Joint Ring -->
+                <ellipse id="svg-zone-diffuse" onclick="selectLocation('diffuse')" class="knee-zone ${state.location === 'diffuse' ? 'selected' : ''}" cx="160" cy="175" rx="74" ry="82" fill="#e2e8f0" fill-opacity="0.45" stroke="#94a3b8" stroke-dasharray="5,4" stroke-width="1.5"/>
+
+                <!-- Medial Zone (Inner Right side for Right Knee or clearly labeled) -->
+                <path id="svg-zone-medial" onclick="selectLocation('medial')" class="knee-zone ${state.location === 'medial' ? 'selected' : ''}" d="M188 125 C215 130 226 155 224 185 C222 210 205 225 186 225 L186 125 Z" fill="#ccfbf1" stroke="#14b8a6" stroke-width="1.5"/>
+                <text x="206" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e" pointer-events="none">MED</text>
+
+                <!-- Lateral Zone -->
+                <path id="svg-zone-lateral" onclick="selectLocation('lateral')" class="knee-zone ${state.location === 'lateral' ? 'selected' : ''}" d="M132 125 C105 130 94 155 96 185 C98 210 115 225 134 225 L134 125 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+                <text x="114" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1" pointer-events="none">LAT</text>
+
+                <!-- Anterior / Patella Zone -->
+                <ellipse id="svg-zone-anterior" onclick="selectLocation('anterior')" class="knee-zone ${state.location === 'anterior' ? 'selected' : ''}" cx="160" cy="172" rx="34" ry="42" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                <text x="160" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e" pointer-events="none">ANT</text>
+                <text x="160" y="182" text-anchor="middle" font-size="8" fill="#b45309" pointer-events="none">Patella</text>
+
+                <!-- Posterior Button Pill -->
+                <g onclick="selectLocation('posterior')" class="knee-zone">
+                  <rect id="svg-zone-posterior" x="95" y="275" width="130" height="32" rx="16" fill="${state.location === 'posterior' ? '#ddd6fe' : '#f3e8ff'}" stroke="${state.location === 'posterior' ? '#0f766e' : '#8b5cf6'}" stroke-width="${state.location === 'posterior' ? '3' : '1.5'}"/>
+                  <text x="160" y="295" text-anchor="middle" font-size="10" font-weight="700" fill="#5b21b6" pointer-events="none">POSTERIOR (Back)</text>
+                </g>
+
+                <!-- Labels -->
+                <text x="160" y="38" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">Femur (Thigh)</text>
+                <text x="160" y="250" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">Tibial Tubercle</text>
+              </svg>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 4: ASSOCIATED SYMPTOMS
+      if (state.step === 4) {
+        const syms = [
+          { id: 'pop', label: 'Audible "pop" at onset', sub: 'Classic for ACL tear or patellar dislocation' },
+          { id: 'locking', label: 'Mechanical locking / catching', sub: 'Suggests meniscal tear or loose body' },
+          { id: 'instability', label: 'Giving way / instability', sub: 'Ligamentous laxity (ACL, PCL, MCL, LCL)' },
+          { id: 'swelling_rapid', label: 'Rapid swelling (<2 hours)', sub: 'Hemarthrosis, fracture, or acute flare' },
+          { id: 'swelling_delayed', label: 'Delayed swelling (12–24 hrs)', sub: 'Typical of meniscal tear or effusion' },
+          { id: 'stiffness_short', label: 'Morning stiffness < 30 min', sub: 'Favors degenerative OA' },
+          { id: 'stiffness_long', label: 'Morning stiffness > 30–60 min', sub: 'Favors systemic/inflammatory arthritis' },
+          { id: 'stairs', label: 'Pain with stairs / squatting / kneeling', sub: 'PFPS, OA, patellar tendinopathy, or meniscus' }
+        ];
+
+        container.innerHTML = `
+          <div class="lg:col-span-12 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Step 4 of 4 • Associated Features</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-1 mb-1">Key Associated Symptoms</h2>
+              <p class="text-sm text-slate-600 mb-5">Select all that apply to refine the ranked differential diagnosis.</p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+                ${syms.map(s => {
+                  const active = state.symptoms.includes(s.id);
+                  return `
+                    <button onclick="toggleSymptom('${s.id}')" class="text-left p-4 rounded-xl border-2 transition flex items-center gap-3 ${active ? 'border-teal-600 bg-teal-50' : 'border-slate-200 hover:border-teal-300'}">
+                      <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${active ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-300'}">
+                        ${active ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                      </div>
+                      <div>
+                        <div class="font-semibold text-slate-900 text-sm">${s.label}</div>
+                        <div class="text-xs text-slate-500">${s.sub}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <button onclick="state.step = 5; renderStep();" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm sm:text-base shadow-sm transition">
+                Generate Ranked Differential Diagnosis →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 5: RANKED DIFFERENTIAL RESULTS
+      if (state.step === 5) {
+        const ranked = computeRankedDifferentials();
+        container.innerHTML = `
+          <div class="lg:col-span-12 fade-in">
+            <!-- Summary Banner -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">Ranked Differential Diagnosis</h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                  Onset: <strong class="text-teal-700 capitalize">${state.onset || 'Any'}</strong> •
+                  Location: <strong class="text-teal-700 capitalize">${state.location || 'Any'}</strong> •
+                  Symptoms: <strong class="text-teal-700">${state.symptoms.length} selected</strong>
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="state.step = 4; renderStep();" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Edit Symptoms</button>
+                <button onclick="restartFlow()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700">New Patient</button>
+              </div>
+            </div>
+
+            <!-- Diagnosis Cards -->
+            <div class="grid grid-cols-1 gap-4">
+              ${ranked.map(item => {
+                const badgeCls = item.likelihood === 'High'
+                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                  : item.likelihood === 'Moderate'
+                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                    : 'bg-red-100 text-red-800 border-red-200';
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                      <div>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${item.category}</span>
+                        <h3 class="text-lg font-bold text-slate-900">${item.name}</h3>
+                      </div>
+                      <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeCls}">
+                        ${item.likelihood} Likelihood
+                      </span>
+                    </div>
+
+                    <p class="text-sm text-slate-700 mb-4 leading-relaxed">${item.presentation}</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                        <div class="text-xs font-bold text-teal-700 uppercase tracking-wide mb-1">Key Physical Exam / Special Tests</div>
+                        <p class="text-slate-700">${item.tests}</p>
+                      </div>
+                      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                        <div class="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">Recommended Workup / Imaging</div>
+                        <p class="text-slate-700">${item.workup}</p>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function selectLocation(loc) {
+      state.location = loc;
+      renderStep();
+    }
+
+    function toggleSymptom(sym) {
+      if (state.symptoms.includes(sym)) {
+        state.symptoms = state.symptoms.filter(s => s !== sym);
+      } else {
+        state.symptoms.push(sym);
+      }
+      renderStep();
+    }
+
+    // =========================================================================
+    // SCORING / RANKING ENGINE
+    // =========================================================================
+    function computeRankedDifferentials() {
+      const scored = DIAGNOSES.map(d => {
+        let score = 0;
+        if (state.onset && d.onset.includes(state.onset)) score += 3;
+        if (state.location && d.locations.includes(state.location)) score += 4;
+        state.symptoms.forEach(s => {
+          if (d.symptoms.includes(s)) score += 2;
+        });
+
+        let likelihood = 'Moderate';
+        if (d.redFlag) likelihood = 'Rule Out';
+        else if (score >= 7) likelihood = 'High';
+        else if (score >= 4) likelihood = 'Moderate';
+        else likelihood = 'Low';
+
+        return { ...d, score, likelihood };
+      });
+
+      // Return top matching diagnoses (always include relevant Rule Out if score > 2)
+      return scored
+        .filter(d => d.score >= 3 || (d.redFlag && d.locations.includes(state.location)))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 7);
+    }
+
+    // =========================================================================
+    // REFERENCE SEARCH & FILTER
+    // =========================================================================
+    function renderReference() {
+      const q = (document.getElementById('ref-search')?.value || '').toLowerCase().trim();
+      const loc = document.getElementById('ref-filter-loc')?.value || 'all';
+      const grid = document.getElementById('ref-grid');
+
+      const filtered = DIAGNOSES.filter(d => {
+        const matchLoc = loc === 'all' || d.locations.includes(loc);
+        const matchText = !q ||
+          d.name.toLowerCase().includes(q) ||
+          d.category.toLowerCase().includes(q) ||
+          d.presentation.toLowerCase().includes(q) ||
+          d.tests.toLowerCase().includes(q) ||
+          d.workup.toLowerCase().includes(q);
+        return matchLoc && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">No diagnoses matched your search. Try another keyword.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-teal-400 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">${d.category}</span>
+              ${d.redFlag ? '<span class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">Red Flag</span>' : ''}
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-2">${d.name}</h3>
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">${d.presentation}</p>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+            <div><strong class="text-slate-800">Tests:</strong> <span class="text-slate-600">${d.tests}</span></div>
+            <div><strong class="text-slate-800">Workup:</strong> <span class="text-slate-600">${d.workup}</span></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStep();
+      renderReference();
+    });
+  </script>
+</body>
+</html>
